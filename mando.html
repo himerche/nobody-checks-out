@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Mando del hotel</title>
+<meta name="description" content="Mando de la profe para la escape room Nobody Checks Out">
+<style>
+:root{--bg:#000;--ink:#d8d8de;--dim:#6d6d78;--red:#c4000f;--line:#26262c;color-scheme:dark}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#000; } }
+:root[data-theme="dark"]{ --bg:#000; }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body{min-height:100vh;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+h1{margin:0;font-size:17px;letter-spacing:.2em;color:#8a8a94;font-weight:800}
+h1 b{color:#a3000c}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#conn{font-size:13px;font-weight:700;color:#8a6a1a}
+#conn.ok{color:#2c8a45}#conn.bad{color:#a33}
+#state{background:#0c0c0f;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:15px;line-height:1.45;min-height:64px}
+#state b{font-size:26px;color:#e4e4ea;font-variant-numeric:tabular-nums}
+#state .m{font-weight:800}
+#state .m.echo{color:#d0101e}
+#last{font-size:14px;color:var(--dim)}
+#last.ok{color:#3aa357}#last.bad{color:#c24a4a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.b{min-height:84px;border-radius:18px;border:2px solid #2a2a31;background:#111114;color:#cfcfd6;font:inherit;font-size:19px;font-weight:800;letter-spacing:.02em;padding:8px;line-height:1.15;transition:transform .08s}
+.b small{display:block;font-size:12px;font-weight:600;color:#77777f;margin-top:4px;letter-spacing:0}
+.b:active{transform:scale(.96)}
+.b.echo{background:#3a0006;border-color:#7a0010;color:#ffb3b9}
+.b.full{grid-column:1/-1}
+.b.lights{background:#cfcfd4;color:#000;border-color:#fff;min-height:96px;font-size:24px}
+.b.lights small{color:#333}
+.b.sent{border-color:#8a6a1a}
+.b.ack{border-color:#2c8a45;box-shadow:0 0 0 3px rgba(44,138,69,.35)}
+.b.nack{border-color:#a33}
+.b.go{background:#10240f;border-color:#2c6a35}
+.b:disabled{opacity:.35}
+.sec{grid-column:1/-1;font-size:12px;color:#55555e;letter-spacing:.14em;text-transform:uppercase;font-weight:800;margin-top:6px}
+#pair{display:none;flex-direction:column;gap:12px;margin-top:20px}
+#pair input{font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #2a2a31;background:#111;color:#fff;font-family:ui-monospace,Consolas,monospace;user-select:text}
+#pair p{margin:0;color:#8a8a94;line-height:1.45}
+.note{margin-top:16px;font-size:12px;color:#4d4d55;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="top"><h1>HOTEL · <b>MANDO</b></h1><span id="conn">conectando…</span></div>
+
+<div id="pair">
+  <p>Escribe el código que sale en el panel de la app (G) o escanea su QR.</p>
+  <input id="code" placeholder="hotel-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button class="b" type="button" id="go">Conectar</button>
+</div>
+
+<div id="ui" hidden>
+  <div id="state">Esperando respuesta de la app…<div id="last"></div></div>
+  <div class="grid">
+    <button class="b lights full" type="button" data-c="lights_on">LIGHTS ON<small>para todos los sustos y el reloj</small></button>
+    <div class="sec">Partida</div>
+    <button class="b full go" type="button" data-c="start">Empezar<small>cuando acabes tu bienvenida</small></button>
+    <div class="sec">Sustos fuertes</div>
+    <button class="b echo full" type="button" data-c="behind">DON'T TURN AROUND<small>cuando encuentren la llave: apagón, respiración y susurro</small></button>
+    <button class="b echo" type="button" data-c="scream">Grito + cara</button>
+    <button class="b echo" type="button" data-c="blackout">Apagón<small>5 segundos a oscuras</small></button>
+    <div class="sec">Con sus nombres</div>
+    <button class="b " type="button" data-c="whisper">Susurro<small>su nombre, en voz baja</small></button>
+    <button class="b " type="button" data-c="room_ready">Your room is ready<small>con su nombre delante</small></button>
+    <button class="b full" type="button" data-c="checked">Checked in. Forever<small>voz del director</small></button>
+    <div class="sec">Ruidos e imágenes</div>
+    <button class="b " type="button" data-c="phone">Teléfono<small>suena hasta que contesten</small></button>
+    <button class="b " type="button" data-c="steps">Pasos<small>se acercan</small></button>
+    <button class="b " type="button" data-c="knock">Golpes</button>
+    <button class="b " type="button" data-c="scratch">Rasguños</button>
+    <button class="b " type="button" data-c="slam">Portazo</button>
+    <button class="b " type="button" data-c="thunder">Trueno</button>
+    <button class="b " type="button" data-c="lift">Ascensor<small>se abre solo</small></button>
+    <button class="b " type="button" data-c="figure">Figura<small>un instante</small></button>
+    <div class="sec">Tiempo</div>
+    <button class="b " type="button" data-c="pause">Pausa</button>
+    <button class="b " type="button" data-c="resume">Seguir<small>también quita LIGHTS ON</small></button>
+    <button class="b " type="button" data-c="minus1">−1 min<small>código fallado</small></button>
+    <button class="b " type="button" data-c="plus1">+1 min</button>
+    <button class="b full" type="button" data-c="plus5">+5 min<small>si llegan a medianoche</small></button>
+    <div class="sec">Ayuda</div>
+    <button class="b " type="button" data-c="hint">Pista gratis<small>sin quitar tiempo</small></button>
+    <button class="b " type="button" data-c="skip">Resolver el paso<small>si se atascan</small></button>
+    <div class="sec">Sustos automáticos</div>
+    <button class="b " type="button" data-c="auto_on">Activar</button>
+    <button class="b " type="button" data-c="auto_off">Quitar<small>solo los que tú lances</small></button>
+  </div>
+  <div class="note">Solo se envían órdenes cifradas, nunca nombres. Código: <span id="topic"></span> · <a href="#" id="unpair" style="color:#55555e">cambiar</a></div>
+</div>
+
+<script>
+/* Enlace app <-> mando por MQTT (3 servidores públicos a la vez), cifrado con el código (AES-GCM). Sin dependencias. */
+function Enlace(code,side,onMsg,onState){
+ const URLS=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],te=new TextEncoder(),td=new TextDecoder(),seen=new Set(),C=[];let key,base,closed=false;
+ const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)));
+ const len=n=>{const o=[];do{let b=n%128;n=n>>7;if(n)b|=128;o.push(b)}while(n);return o},str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]},pkt=(h,b)=>new Uint8Array([h,...len(b.length),...b]);
+ const up=()=>C.filter(c=>c.ok).length,st=()=>onState&&onState(up());
+ function dial(i){if(closed)return;const c=C[i]={ok:false,buf:new Uint8Array(0)};let ws;try{ws=new WebSocket(URLS[i],'mqtt')}catch(e){return setTimeout(()=>dial(i),8000)}c.ws=ws;ws.binaryType='arraybuffer';
+  ws.onopen=()=>ws.send(pkt(0x10,[...str('MQTT'),4,2,0,50,...str('n'+Math.random().toString(36).slice(2,14))]));
+  ws.onmessage=e=>{const n=new Uint8Array(e.data),b=new Uint8Array(c.buf.length+n.length);b.set(c.buf);b.set(n,c.buf.length);c.buf=b;
+   for(;;){const u=c.buf;if(u.length<2)break;let m=1,l=0,p=1;for(;;){if(p>=u.length)return;const x=u[p++];l+=(x&127)*m;m*=128;if(!(x&128))break}if(u.length<p+l)return;const t=u[0]>>4,d=u.slice(p,p+l);c.buf=u.slice(p+l);
+    if(t===2&&d[1]===0)ws.send(pkt(0x82,[0,1,...str(base+(side==='app'?'/c':'/a')),0]));else if(t===9){c.ok=true;st()}else if(t===3)got(d.slice(2+(d[0]<<8|d[1])))}};
+  ws.onclose=()=>{c.ok=false;st();if(!closed)setTimeout(()=>dial(i),3000+Math.random()*3000)};ws.onerror=()=>{try{ws.close()}catch(e){}}}
+ async function got(p){try{const r=Uint8Array.from(atob(td.decode(p)),c=>c.charCodeAt(0)),m=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(0,12)},key,r.slice(12))));if(seen.has(m.i))return;seen.add(m.i);onMsg(m.t)}catch(e){}}
+ async function send(t){if(!key||!up())return false;const iv=crypto.getRandomValues(new Uint8Array(12)),i=Date.now().toString(36)+Math.random().toString(36).slice(2,8),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify({i,t})))),r=new Uint8Array(12+ct.length);r.set(iv);r.set(ct,12);const k=pkt(0x30,[...str(base+(side==='app'?'/a':'/c')),...te.encode(btoa(String.fromCharCode(...r)))]);let n=0;for(const c of C)if(c.ok&&c.ws.readyState===1){c.ws.send(k);n++}return n>0}
+ (async()=>{key=await crypto.subtle.importKey('raw',await sha('clave|'+code),'AES-GCM',false,['encrypt','decrypt']);base='nco/'+[...await sha('sala|'+code)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');URLS.forEach((_,i)=>dial(i))})();
+ setInterval(()=>{for(const c of C)if(c.ok&&c.ws.readyState===1)c.ws.send(new Uint8Array([0xC0,0]))},25000);
+ return{send,up,close(){closed=true;for(const c of C)try{c.ws.close()}catch(e){}}}}
+
+(function(){
+'use strict';
+var KEY='hotel.mando.topic';
+var $=function(s){return document.querySelector(s);};
+var topic='', es=null, pending={}, lastAck=0;
+function valid(t){ return /^hotel-[a-z0-9]{16,}$/.test(t); }
+function fromHash(){ var h=decodeURIComponent((location.hash||'').slice(1)).trim().toLowerCase(); return valid(h)?h:''; }
+function stored(){ try{ return localStorage.getItem(KEY)||''; }catch(e){ return ''; } }
+function start(t){
+  topic=t; try{ localStorage.setItem(KEY,t); }catch(e){}
+  $('#pair').style.display='none'; $('#ui').hidden=false; $('#topic').textContent=t;
+  if(es){ es.close(); }
+  conn('wait','conectando…'); var saludado=false;
+  es=Enlace(t,'mando',onAck,function(n){ if(n){ if(!saludado){ saludado=true; conn('ok','listo'); send('ping',true); } } else { conn(navigator.onLine===false?'bad':'wait',navigator.onLine===false?'sin conexión':'reconectando…'); saludado=false; } });
+  wake();
+}
+function pairUI(){ $('#ui').hidden=true; $('#pair').style.display='flex'; conn('wait','sin emparejar'); }
+function conn(cls,txt){ var c=$('#conn'); c.className=cls; c.textContent=txt; }
+function send(cmd,quiet){
+  if(!topic) return; var b=document.querySelector('[data-c="'+cmd+'"]');
+  if(b){ b.classList.remove('ack','nack'); b.classList.add('sent'); }
+  pending[cmd]=Date.now(); if(navigator.vibrate) try{ navigator.vibrate(25); }catch(e){}
+  es.send(cmd).then(function(ok){ if(!ok){ if(!quiet) last('No se pudo enviar (¿hay internet?)','bad'); if(b){ b.classList.remove('sent'); b.classList.add('nack'); } } });
+  setTimeout(function(){ if(pending[cmd]&&Date.now()-pending[cmd]>=4900){ delete pending[cmd]; if(b){ b.classList.remove('sent'); b.classList.add('nack'); } if(!quiet) last('La app no contesta: ¿está abierta y con internet?','bad'); } },5000);
+}
+var LABEL={ping:'Conexión',state:'Estado'};
+var RES={ok:'hecho ✓',busy:'ahora no: hay una escena en marcha',idle:'ahora no se puede',lights:'está puesto LIGHTS ON: pulsa Seguir',error:'error en la app'};
+function onAck(msg){
+  var m=/^ack (\S+) (\S+) (.*)$/.exec(msg); if(!m) return; var cmd=m[1], res=m[2], st={};
+  m[3].split(';').forEach(function(kv){ var p=kv.split('='); st[p[0]]=p[1]; });
+  delete pending[cmd]; lastAck=Date.now();
+  var b=document.querySelector('[data-c="'+cmd+'"]'); if(b){ b.classList.remove('sent'); b.classList.add(res==='ok'?'ack':'nack'); setTimeout(function(){ b.classList.remove('ack','nack'); },2500); }
+  var ph={boot:'sin abrir',setup:'preparando',waiting:'esperándote: di tu bienvenida y pulsa Empezar',checkin:'registro',book:'libro de huéspedes',hub:'informe, coartadas, objetos o plano',room:'¡habitación sin número!',checkout:'frase '+(+(st.co||0)+1)+' de 4 del check-out',final:'última pregunta',win:'¡han salido!',hook:'último susto',lose:'medianoche'}[st.phase]||st.phase;
+  $('#state').innerHTML='Quedan <b>'+(st.rem||'--:--')+'</b>'+(st.lights==='1'?' · <span class="m">LIGHTS ON</span>':st.paused==='1'?' · <span class="m">PARADO</span>':'')+'<br>Van por: <span class="m">'+ph+'</span><br>Figura de la cámara: '+(st.cam||0)+' de 3 · sustos automáticos: '+(st.auto==='1'?'sí':'no')+'<div id="last"></div>';
+  if(cmd==='state'){ conn('ok','conectado ✓'); return; }
+  last((LABEL[cmd]||(b?b.firstChild.textContent:cmd))+': '+(RES[res]||res),res==='ok'?'ok':'bad');
+  conn('ok','conectado ✓');
+}
+function last(t,cls){ var l=$('#last'); if(l){ l.textContent=t; l.className=cls||''; } }
+document.addEventListener('click',function(e){ var b=e.target.closest('[data-c]'); if(b) send(b.getAttribute('data-c')); });
+$('#go').addEventListener('click',function(){ var v=$('#code').value.trim().toLowerCase(); if(valid(v)){ location.hash=v; start(v); } else $('#code').style.borderColor='#a33'; });
+$('#unpair').addEventListener('click',function(e){ e.preventDefault(); try{ localStorage.removeItem(KEY); }catch(er){} if(es) es.close(); topic=''; history.replaceState(null,'',location.pathname); pairUI(); });
+window.addEventListener('hashchange',function(){ var t=fromHash(); if(t&&t!==topic) start(t); });
+var lock=null; function wake(){ try{ if(navigator.wakeLock&&!lock) navigator.wakeLock.request('screen').then(function(l){ lock=l; l.addEventListener('release',function(){ lock=null; }); }).catch(function(){}); }catch(e){} }
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&topic) wake(); });
+var t=fromHash()||stored(); if(valid(t)) start(t); else pairUI();
+})();
+</script>
+</body>
+</html>
